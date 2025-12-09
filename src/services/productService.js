@@ -1,7 +1,7 @@
 
 import axios from "axios";
 import * as jwtDecode from "jwt-decode";
-import axiosInstance from "./axiosInstance.js";
+import axiosInstance from "./api";
 
 const API_URL = import.meta.env.VITE_API_URL + "/products/";
 
@@ -26,7 +26,7 @@ export const productService = {
 
       const config = {
         headers: { Authorization: `Bearer ${token}` },
-        params: { seller: userId },
+        params: { "seller__id": userId },
       };
 
       const response = await axios.get(API_URL, config);
@@ -35,6 +35,8 @@ export const productService = {
       return response.data.results;
     } catch (error) {
       console.error("Error fetching user products:", error);
+      console.log(error);
+      
       return [];
     }
   },
@@ -42,8 +44,13 @@ export const productService = {
   
 
   create: async (data) => {
-    const res = await axiosInstance.post(API_URL, data);
+    try {
+      const res = await axiosInstance.post(API_URL, data);
     return res.data;
+    } catch (error) {
+      console.error( error);
+    }
+    
   },
 
   update: async (id, data) => {

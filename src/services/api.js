@@ -1,11 +1,14 @@
 import axios from "axios";
 import { toast } from "react-toastify";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
+const API_URL = import.meta.env.VITE_API_URL;
+console.log(API_URL);
 
 
 export const getCategories = async () => {
   const response = await axios.get(`${API_URL}/categories/`);
+  console.log(response);
+  
   return response.data.results || [];
 };
 const axiosInstance = axios.create({

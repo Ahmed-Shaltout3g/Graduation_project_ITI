@@ -8,6 +8,8 @@ export const useCategories = () => {
 
   useEffect(() => {
     dispatch(fetchCategories());
+    console.log(categories);
+    
   }, [dispatch]);
 
   return { categories, loading, error };

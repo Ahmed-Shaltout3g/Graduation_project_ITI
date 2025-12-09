@@ -3,7 +3,7 @@ import axios from "axios";
 
 // API endpoints
 // const API_URL = "https://ecommerce.routemisr.com/api/v1/auth";
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = import.meta.env.VITE_HOST_BACKEND_URL;
 
 // Register thunk
 export const registerUser = createAsyncThunk(
