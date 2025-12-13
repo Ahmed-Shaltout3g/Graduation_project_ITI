@@ -3,7 +3,7 @@ import axios from "axios";
 import * as jwtDecode from "jwt-decode";
 import axiosInstance from "./api";
 
-const API_URL = import.meta.env.VITE_API_URL + "/products/";
+const API_URL = "products/";
 
 
 export const productService = {
