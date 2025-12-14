@@ -1,17 +1,14 @@
 // ChatbotWidget.jsx
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { FaRobot, FaTimes } from "react-icons/fa";
-import { useNavigate } from "react-router-dom";
 import { sendMessageToBot } from "../../../services/chatService";
 import styles from "./ChatbotWidget.module.css";
 
 const ChatbotWidget = () => {
-  const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState([]);
-  const [input, setInput] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [showAll, setShowAll] = useState(false);
+    const [open, setOpen] = useState(false);
+    const [messages, setMessages] = useState([]);
+    const [input, setInput] = useState("");
+    const [loading, setLoading] = useState(false);
 
   const toggleChat = () => setOpen(!open);
 
@@ -44,13 +41,13 @@ const ChatbotWidget = () => {
     }
   };
 
-  const sendMessage = async () => {
-    if (!input.trim()) return;
+    const sendMessage = async () => {
+        if (!input.trim()) return;
 
-    const userMsg = { role: "user", content: input };
-    setMessages(prev => [...prev, userMsg]);
-    setInput("");
-    setLoading(true);
+        const newMessage = { role: "user", content: input };
+        setMessages((prev) => [...prev, newMessage]);
+        setInput("");
+        setLoading(true);
 
     try {
       const response = await sendMessageToBot(input);
@@ -106,58 +103,53 @@ const ChatbotWidget = () => {
     );
   };
 
-  const handleKeyDown = (e) => {
-    if (e.key === "Enter") sendMessage();
-  };
+    const handleKeyDown = (e) => {
+        if (e.key === "Enter") sendMessage();
+    };
 
-  return (
-    <div className={styles.widgetWrapper}>
-      {!open && (
-        <button className={styles.chatButton} onClick={toggleChat}>
-          <FaRobot />
-        </button>
-      )}
-
-      {open && (
-        <div className={styles.chatBox}>
-          <div className={styles.chatHeader}>
-            AI Product Assistant
-            <FaTimes style={{ cursor: "pointer" }} onClick={toggleChat} />
-          </div>
-
-          <div className={styles.chatMessages}>
-            {messages.map((msg, idx) => (
-              <div
-                key={idx}
-                className={`${styles.message} ${msg.role === "user" ? styles.user : styles.bot}`}
-              >
-                {msg.role === "bot" ? renderBotMessage(msg) : msg.content}
-              </div>
-            ))}
-
-            {loading && (
-              <div className={`${styles.message} ${styles.bot}`}>
-                🔍 Loading...
-              </div>
+    return (
+        <div className={styles.widgetWrapper}>
+            {!open && (
+                <button className={styles.chatButton} onClick={toggleChat}>
+                    <FaRobot />
+                </button>
             )}
-          </div>
 
-          <div className={styles.chatInput}>
-            <input
-              type="text"
-              placeholder="Ask about calculators, rulers, etc..."
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={handleKeyDown}
-            />
-            <button onClick={sendMessage} disabled={loading}>
-              {loading ? "..." : "Send"}
-            </button>
-          </div>
+            {open && (
+                <div className={styles.chatBox}>
+                    <div className={styles.chatHeader}>
+                        Chatbot
+                        <FaTimes style={{ cursor: "pointer" }} onClick={toggleChat} />
+                    </div>
+
+                    <div className={styles.chatMessages}>
+                        {messages.map((msg, idx) => (
+                            <div
+                                key={idx}
+                                className={`${styles.message} ${msg.role === "user" ? styles.user : styles.bot}`}
+                            >
+                                {msg.content}
+                            </div>
+                        ))}
+                        {loading && (
+                            <div className={`${styles.message} ${styles.bot}`}>Typing...</div>
+                        )}
+                    </div>
+
+                    <div className={styles.chatInput}>
+                        <input
+                            type="text"
+                            placeholder="Type a message..."
+                            value={input}
+                            onChange={(e) => setInput(e.target.value)}
+                            onKeyDown={handleKeyDown}
+                        />
+                        <button onClick={sendMessage}>Send</button>
+                    </div>
+                </div>
+            )}
         </div>
-      )}
-    </div>
-  );
+    );
 };
 
 export default ChatbotWidget;

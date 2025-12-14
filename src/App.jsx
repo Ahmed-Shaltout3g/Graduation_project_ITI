@@ -1,21 +1,21 @@
-import { useEffect } from "react";
-import { useDispatch } from "react-redux";
-import { setCurrentUser } from "./store/slices/authSlice";
-import AppRoutes from "./routes/AppRoutes";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import AppRoutes from './routes/AppRoutes'
+import './App.css'
 
 function App() {
-  const dispatch = useDispatch();
 
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    const user = JSON.parse(localStorage.getItem("user"));
+  return <>
+    <div className="background-container">
+      <div className="glow-lines"></div>
+      <div className="grid-pattern"></div>
+    </div>
 
-    if (token && user) {
-      dispatch(setCurrentUser({ token, user }));
-    }
-  }, [dispatch]);
-
-  return <AppRoutes />;
+    <div className="position-relative" style={{ zIndex: 1 }}>
+      <AppRoutes />
+    </div>
+    <ToastContainer position="top-right" autoClose={5000} />
+  </>
 }
 
-export default App;
+export default App
