@@ -1,16 +1,24 @@
 import React, { useState, useEffect } from "react";
 import { Container, Row, Col, Spinner, Alert, Button } from "react-bootstrap";
+import { useSearchParams } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import FeaturedProducts from '@components/ecommerce/FeaturedProducts/FeaturedProducts';
 import ProductFilters from '@components/ecommerce/ProductFilters/ProductFilters';
 import ProductsGrid from '@components/ecommerce/ProductsGrid/ProductsGrid';
+import { productService } from '../../services/productService.js';
+import { useCategories } from '../../hooks/useCategories.js';
+import styles from './ProductsPage.module.css';
 
 const ProductsPage = () => {
+  const [searchParams] = useSearchParams();
+  const categoryFromUrl = searchParams.get('category');
+  const { categories } = useCategories();
+
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [filters, setFilters] = useState({
-    category: "",
+    category: categoryFromUrl || "",
     university: "",
     faculty: "",
     priceRange: [0, 5000],
@@ -23,20 +31,13 @@ const ProductsPage = () => {
     try {
       setLoading(true);
       setError(null);
-      const response = await fetch('http://127.0.0.1:8000/api/products/');
-
-      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-
-      const data = await response.json();
-
-      if (Array.isArray(data)) setProducts(data);
-      else if (data?.results) setProducts(data.results);
-      else if (data?.products) setProducts(data.products);
-      else if (data?.data) setProducts(data.data);
-      else {
-        console.warn('Unexpected API response structure:', data);
-        setProducts([]);
+      let data;
+      if (categoryFromUrl) {
+        data = await productService.getProductsByCategory(categoryFromUrl);
+      } else {
+        data = await productService.getAll();
       }
+      setProducts(data);
     } catch (err) {
       setError(`Failed to fetch products: ${err.message}`);
       console.error(err);
@@ -46,7 +47,7 @@ const ProductsPage = () => {
     }
   };
 
-  useEffect(() => { fetchProducts(); }, []);
+  useEffect(() => { fetchProducts(); }, [categoryFromUrl]);
 
   // Featured products
   const featuredProducts = Array.isArray(products)
@@ -57,7 +58,7 @@ const ProductsPage = () => {
   const filteredProducts = Array.isArray(products) ? products.filter(product => {
     if (!product) return false;
 
-    const prodCategory = String(product.category || '').trim();
+    const prodCategory = String(product.category?.name || product.category || '').trim();
     const prodUniversity = String(product.university || '').trim();
     const prodFaculty = String(product.faculty || '').trim();
     const prodPrice = Number(product.price || 0);
@@ -82,71 +83,128 @@ const ProductsPage = () => {
   });
 
   return (
-    <div className="min-vh-100 d-flex flex-column">
-      <Container className="text-center mt-5">
-        <h1 className="fw-bold display-5">Our Products</h1>
-        <p className="mx-auto" style={{ maxWidth: "600px" }}>
-          Explore our line of innovative, high-quality products designed to enhance your
-          remote work experience and boost productivity.
-        </p>
-      </Container>
+    <div className={styles.marketplacePage}>
+      {/* Hero Section */}
+      <section className={styles.marketplaceHero}>
+        <div className={styles.heroBackground}>
+          <div className={styles.heroGlow1}></div>
+          <div className={styles.heroGlow2}></div>
+          <div className={styles.heroGlow3}></div>
+        </div>
 
-      <Container fluid className="py-5 ">
-        <Row className="justify-content-center">
-          <Col md={3} className="mb-4">
-            <ProductFilters
-              filters={filters}
-              onFilterChange={setFilters}
-              products={products}
-              onClearFilters={clearAllFilters}
-            />
-          </Col>
+        <Container className={styles.heroContent}>
+          <div className={styles.heroBadge}>
+            <span className={styles.badgeIcon}>🛍️</span>
+            <span>Marketplace</span>
+          </div>
 
-          <Col md={8}>
-            {loading && (
-              <div className="text-center">
-                <Spinner animation="border" variant="info" />
-                <p className="mt-2">Loading products...</p>
-              </div>
-            )}
+          <h1 className={styles.heroTitle}>
+            Discover Amazing Products
+          </h1>
 
-            {error && (
-              <Alert variant="danger">
-                {error}
-                <Button
-                  variant="outline-danger"
-                  size="sm"
-                  className="ms-3"
-                  onClick={fetchProducts}
-                >
-                  Retry
-                </Button>
-              </Alert>
-            )}
+          <p className={styles.heroSubtitle}>
+            Explore our curated collection of high-quality products from trusted sellers.
+            Find exactly what you need with our advanced filtering and search features.
+          </p>
 
-            {!loading && !error && (
-              <>
-                {featuredProducts.length > 0 && (
-                  <div className="mb-5">
-                    <FeaturedProducts
-                      title="Featured Products"
-                      products={featuredProducts}
-                      bgColor='transparent'
-                    />
-                  </div>
-                )}
+          <div className={styles.heroStats}>
+            <div className={styles.statItem}>
+              <span className={styles.statNumber}>
+                {Array.isArray(products) ? products.length : 0}+
+              </span>
+              <span className={styles.statLabel}>Products</span>
+            </div>
+            <div className={styles.statItem}>
+              <span className={styles.statNumber}>
+                {Array.isArray(categories) ? categories.length : 0}+
+              </span>
+              <span className={styles.statLabel}>Categories</span>
+            </div>
+            <div className={styles.statItem}>
+              <span className={styles.statNumber}>4.8</span>
+              <span className={styles.statLabel}>Avg Rating</span>
+            </div>
+          </div>
+        </Container>
+      </section>
 
-                <ProductsGrid
-                  products={filteredProducts}
-                  allProductsCount={products.length}
+      {/* Main Content */}
+      <section className={styles.marketplaceContent}>
+        <Container>
+          <div className={styles.contentGrid}>
+            {/* Sidebar */}
+            <div className={styles.sidebar}>
+              <div className={styles.sidebarCard}>
+                <ProductFilters
                   filters={filters}
                   onFilterChange={setFilters}
+                  products={products}
+                  onClearFilters={clearAllFilters}
+                  categories={categories}
                 />
-              </>
-            )}
-          </Col>
-        </Row>
-      </Container>
+              </div>
+            </div>
+
+            {/* Main Content */}
+            <div className={styles.mainContent}>
+              {loading && (
+                <div className={styles.loadingState}>
+                  <div className={styles.loadingSpinner}></div>
+                  <p>Loading amazing products...</p>
+                </div>
+              )}
+
+              {error && (
+                <div className={styles.errorState}>
+                  <div className={styles.errorAlert}>
+                    <h3>Oops! Something went wrong</h3>
+                    <p>{error}</p>
+                    <button
+                      className={styles.retryButton}
+                      onClick={fetchProducts}
+                    >
+                      Try Again
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {!loading && !error && (
+                <>
+                  {/* Results Summary */}
+                  <div className={styles.resultsSummary}>
+                    <div className={styles.resultsText}>
+                      Showing {filteredProducts.length} of {products.length} products
+                      {filters.category && ` in ${filters.category}`}
+                    </div>
+                    <div className={styles.resultsCount}>
+                      {filteredProducts.length} Results
+                    </div>
+                  </div>
+
+                  {/* Featured Products */}
+                  {featuredProducts.length > 0 && (
+                    <div style={{ marginBottom: '60px' }}>
+                      <FeaturedProducts
+                        title="⭐ Featured Products"
+                        products={featuredProducts}
+                      />
+                    </div>
+                  )}
+
+                  {/* Products Grid */}
+                  <ProductsGrid
+                    products={filteredProducts}
+                    allProductsCount={products.length}
+                    filters={filters}
+                    onFilterChange={setFilters}
+                  />
+                </>
+              )}
+            </div>
+          </div>
+        </Container>
+      </section>
     </div>
   );
 };

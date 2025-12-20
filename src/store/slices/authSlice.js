@@ -55,6 +55,8 @@ const authSlice = createSlice({
         logout: (state) => {
             state.user = null;
             state.token = null;
+            localStorage.removeItem("token");
+            localStorage.removeItem("FirstName");
         },
     },
     extraReducers: (builder) => {
@@ -67,6 +69,9 @@ const authSlice = createSlice({
                 state.loading = false;
                 state.user = action.payload.first_name;
                 state.token = action.payload.access;
+                if (action.payload.access) {
+                    localStorage.setItem("token", action.payload.access);
+                }
             })
             .addCase(registerUser.rejected, (state, action) => {
                 state.loading = false;
@@ -78,8 +83,10 @@ const authSlice = createSlice({
             })
             .addCase(loginUser.fulfilled, (state, action) => {
                 state.loading = false;
-                state.user = action.payload.first_name;
+                state.user = action.payload.user.first_name;
                 state.token = action.payload.access;
+                localStorage.setItem("token", action.payload.access);
+                localStorage.setItem("FirstName", action.payload.user.first_name);
             })
             .addCase(loginUser.rejected, (state, action) => {
                 state.loading = false;

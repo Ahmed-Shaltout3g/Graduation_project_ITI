@@ -21,6 +21,9 @@ export const useProduct = () => {
       refetchMyProducts();
       return result.payload;
     }
+    if (createProduct.rejected.match(result)) {
+      throw result.payload;
+    }
     return null;
   };
 
@@ -30,6 +33,9 @@ export const useProduct = () => {
       refetchMyProducts();
       return result.payload;
     }
+    if (updateProduct.rejected.match(result)) {
+      throw result.payload;
+    }
     return null;
   };
 
@@ -38,6 +44,9 @@ export const useProduct = () => {
     if (deleteProduct.fulfilled.match(result)) {
       refetchMyProducts();
       return true;
+    }
+    if (deleteProduct.rejected.match(result)) {
+      throw result.payload;
     }
     return false;
   };

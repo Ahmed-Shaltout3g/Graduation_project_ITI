@@ -16,18 +16,30 @@ export const fetchMyProducts = createAsyncThunk(
 );
 
 // ✅ Create product
-export const createProduct = createAsyncThunk("products/create", async (data) => {
-  return await productService.create(data);
+export const createProduct = createAsyncThunk("products/create", async (data, { rejectWithValue }) => {
+  try {
+    return await productService.create(data);
+  } catch (error) {
+    return rejectWithValue(error);
+  }
 });
 
 // ✅ Update product
-export const updateProduct = createAsyncThunk("products/update", async ({ id, data }) => {
-  return await productService.update(id, data);
+export const updateProduct = createAsyncThunk("products/update", async ({ id, data }, { rejectWithValue }) => {
+  try {
+    return await productService.update(id, data);
+  } catch (error) {
+    return rejectWithValue(error);
+  }
 });
 
 // ✅ Delete product
-export const deleteProduct = createAsyncThunk("products/delete", async (id) => {
-  return await productService.delete(id);
+export const deleteProduct = createAsyncThunk("products/delete", async (id, { rejectWithValue }) => {
+  try {
+    return await productService.delete(id);
+  } catch (error) {
+    return rejectWithValue(error);
+  }
 });
 
 const productSlice = createSlice({

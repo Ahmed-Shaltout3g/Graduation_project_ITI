@@ -8,10 +8,36 @@ const API_URL = import.meta.env.VITE_API_URL + "/products/";
 
 export const productService = {
   getAll: async () => {
-    const res = await axiosInstance.get(API_URL);
-    console.log(res.data.results);
-    
-    return res.data.results;
+    // Don't send auth headers so backend treats as anonymous user and returns all active products
+    const res = await axios.get(import.meta.env.VITE_API_URL + "/products/");
+    let products = res.data.results;
+    console.log(products);
+
+    // Filter out user's own products if logged in, so they don't see their own in marketplace
+    const token = localStorage.getItem("token");
+    if (token) {
+      try {
+        const decoded = jwtDecode.jwtDecode(token);
+        const userId = decoded.user_id;
+        products = products.filter(product => product.seller !== userId);
+      } catch (error) {
+        console.error("Error decoding token:", error);
+      }
+    }
+
+    return products;
+  },
+
+  getProductsByCategory: async (categoryId) => {
+    // Don't send auth headers so backend treats as anonymous user and returns all active products
+    const res = await axios.get(`${import.meta.env.VITE_API_URL}/categories/${categoryId}/products/`);
+    let products = res.data?.results || res.data || [];
+    console.log('Products by category:', products);
+
+    // For category browsing, show all active products in the category (public viewing)
+    // No filtering of user's own products here
+
+    return products;
   },
 
   getMyProducts: async () => {
@@ -19,20 +45,14 @@ export const productService = {
       const token = localStorage.getItem("token");
       if (!token) return [];
 
-      const decoded = jwtDecode.jwtDecode(token);
-      const userId = decoded.user_id;
-
-      console.log(decoded.user_id);
-
       const config = {
         headers: { Authorization: `Bearer ${token}` },
-        params: { seller: userId },
       };
 
-      const response = await axios.get(API_URL, config);
-      console.log(response.data.results);
+      const response = await axios.get(`${API_URL}my_products/`, config);
+      console.log(response.data);
 
-      return response.data.results;
+      return response.data;
     } catch (error) {
       console.error("Error fetching user products:", error);
       return [];
@@ -42,24 +62,40 @@ export const productService = {
   
 
   create: async (data) => {
-    const res = await axiosInstance.post(API_URL, data);
+    const token = localStorage.getItem("token");
+    const config = token ? {
+      headers: { Authorization: `Bearer ${token}` },
+    } : {};
+    const res = await axiosInstance.post(API_URL, data, config);
     return res.data;
   },
 
   update: async (id, data) => {
-    const res = await axiosInstance.put(`${API_URL}${id}/`, data);
+    const token = localStorage.getItem("token");
+    const config = token ? {
+      headers: { Authorization: `Bearer ${token}` },
+    } : {};
+    const res = await axiosInstance.patch(`${API_URL}${id}/`, data, config);
     console.log(res);
-    
+
     return res.data;
   },
 
   delete: async (id) => {
-    await axiosInstance.delete(`${API_URL}${id}/`);
+    const token = localStorage.getItem("token");
+    const config = token ? {
+      headers: { Authorization: `Bearer ${token}` },
+    } : {};
+    await axiosInstance.delete(`${API_URL}${id}/`, config);
     return id;
   },
 
   getProductDetails: async (id) => {
-    const res = await axiosInstance.get(`${API_URL}${id}/`);
+    const token = localStorage.getItem("token");
+    const config = token ? {
+      headers: { Authorization: `Bearer ${token}` },
+    } : {};
+    const res = await axiosInstance.get(`${API_URL}${id}/`, config);
     return res.data;
   },
 };

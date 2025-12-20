@@ -1,7 +1,10 @@
-import React from "react";
+import React, { useState } from "react";
 import { Card, Form, Button } from "react-bootstrap";
+import { FaFilter, FaTimes, FaSlidersH } from "react-icons/fa";
+import styles from "./ProductFilters.module.css";
 
-const ProductFilters = ({ filters, onFilterChange, products, onClearFilters }) => {
+const ProductFilters = ({ filters, onFilterChange, products, onClearFilters, showCategoryFilter = true, categories = [] }) => {
+  const [isExpanded, setIsExpanded] = useState(true);
 
   // Get unique values for filters from products
   const getUniqueValues = (field) => {
@@ -15,7 +18,6 @@ const ProductFilters = ({ filters, onFilterChange, products, onClearFilters }) =
     )].sort();
   };
 
-  const categories = getUniqueValues('category');
   const universities = getUniqueValues('university');
   const faculties = getUniqueValues('faculty');
   const features = ["Wireless", "4K Resolution", "Noise Cancelling"];
@@ -36,120 +38,165 @@ const ProductFilters = ({ filters, onFilterChange, products, onClearFilters }) =
     }));
   };
 
+  const activeFiltersCount = [
+    filters.category,
+    filters.university,
+    filters.faculty,
+    filters.inStock,
+    ...filters.features
+  ].filter(Boolean).length;
+
   return (
-    <Card bg="transparent" text="light" className="border-info">
-      <Card.Body>
-        <div className="d-flex justify-content-between align-items-center mb-3">
-          <h5 className="fw-bold mb-0">Filters</h5>
-          <Button
-            variant="link"
-            className="text-info text-decoration-none p-0"
+    <div className={styles.filtersContainer}>
+      {/* Filter Header */}
+      <div className={styles.filtersHeader}>
+        <div className={styles.headerContent}>
+          <FaSlidersH className={styles.headerIcon} />
+          <span className={styles.headerTitle}>Filters</span>
+          {activeFiltersCount > 0 && (
+            <span className={styles.activeCount}>{activeFiltersCount}</span>
+          )}
+        </div>
+        <div className={styles.headerActions}>
+          <button
+            className={styles.clearButton}
             onClick={onClearFilters}
           >
             Clear All
-          </Button>
-        </div>
-
-        {/* Category Filter */}
-        <div className="mb-4">
-          <h6 className="fw-semibold">Category</h6>
-          <Form.Select
-            value={filters.category}
-            onChange={(e) => handleFilterChange('category', e.target.value)}
-            className="bg-dark text-light border-info"
+          </button>
+          <button
+            className={styles.toggleButton}
+            onClick={() => setIsExpanded(!isExpanded)}
           >
-            <option value="">All Categories</option>
-            {categories.map((category, index) => (
-              <option key={index} value={category}>
-                {category || 'Uncategorized'}
-              </option>
-            ))}
-          </Form.Select>
+            <FaFilter className={styles.toggleIcon} />
+          </button>
         </div>
+      </div>
+
+      {/* Filter Content */}
+      <div className={`${styles.filtersContent} ${isExpanded ? styles.expanded : styles.collapsed}`}>
+        {/* Category Filter */}
+        {showCategoryFilter && (
+          <div className={styles.filterGroup}>
+            <label className={styles.filterLabel}>Category</label>
+            <div className={styles.selectWrapper}>
+              <Form.Select
+                value={filters.category}
+                onChange={(e) => handleFilterChange('category', e.target.value)}
+                className={styles.customSelect}
+              >
+                <option value="">All Categories</option>
+                {categories.map((category, index) => (
+                  <option key={index} value={category.name}>
+                    {category.name || 'Uncategorized'}
+                  </option>
+                ))}
+              </Form.Select>
+            </div>
+          </div>
+        )}
 
         {/* University Filter */}
-        <div className="border-top border-info pt-3 mb-4">
-          <h6 className="fw-semibold">University</h6>
-          <Form.Select
-            value={filters.university}
-            onChange={(e) => handleFilterChange('university', e.target.value)}
-            className="bg-dark text-light border-info"
-          >
-            <option value="">All Universities</option>
-            {universities.map((university, index) => (
-              <option key={index} value={university}>
-                {university}
-              </option>
-            ))}
-          </Form.Select>
+        <div className={styles.filterGroup}>
+          <label className={styles.filterLabel}>University</label>
+          <div className={styles.selectWrapper}>
+            <Form.Select
+              value={filters.university}
+              onChange={(e) => handleFilterChange('university', e.target.value)}
+              className={styles.customSelect}
+            >
+              <option value="">All Universities</option>
+              {universities.map((university, index) => (
+                <option key={index} value={university}>
+                  {university}
+                </option>
+              ))}
+            </Form.Select>
+          </div>
         </div>
 
         {/* Faculty Filter */}
-        <div className="border-top border-info pt-3 mb-4">
-          <h6 className="fw-semibold">Faculty</h6>
-          <Form.Select
-            value={filters.faculty}
-            onChange={(e) => handleFilterChange('faculty', e.target.value)}
-            className="bg-dark text-light border-info"
-          >
-            <option value="">All Faculties</option>
-            {faculties.map((faculty, index) => (
-              <option key={index} value={faculty}>
-                {faculty}
-              </option>
-            ))}
-          </Form.Select>
+        <div className={styles.filterGroup}>
+          <label className={styles.filterLabel}>Faculty</label>
+          <div className={styles.selectWrapper}>
+            <Form.Select
+              value={filters.faculty}
+              onChange={(e) => handleFilterChange('faculty', e.target.value)}
+              className={styles.customSelect}
+            >
+              <option value="">All Faculties</option>
+              {faculties.map((faculty, index) => (
+                <option key={index} value={faculty}>
+                  {faculty}
+                </option>
+              ))}
+            </Form.Select>
+          </div>
         </div>
 
         {/* Price Range Filter */}
-        <div className="border-top border-info pt-3 mb-4">
-          <h6 className="fw-semibold">Price Range</h6>
-          <div className="mb-2">
-            <Form.Range
-              min={0}
-              max={5000}
-              value={filters.priceRange[1]}
-              onChange={(e) => handleFilterChange('priceRange', [0, parseInt(e.target.value)])}
-            />
-          </div>
-          <div className="d-flex justify-content-between text-info small">
-            <span>$0</span>
-            <span>${filters.priceRange[1]}</span>
+        <div className={styles.filterGroup}>
+          <label className={styles.filterLabel}>Price Range</label>
+          <div className={styles.priceRange}>
+            <div className={styles.rangeSlider}>
+              <Form.Range
+                min={0}
+                max={5000}
+                value={filters.priceRange[1]}
+                onChange={(e) => handleFilterChange('priceRange', [0, parseInt(e.target.value)])}
+                className={styles.rangeInput}
+              />
+            </div>
+            <div className={styles.priceDisplay}>
+              <span className={styles.priceMin}>$0</span>
+              <span className={styles.priceMax}>${filters.priceRange[1]}</span>
+            </div>
           </div>
         </div>
 
         {/* Availability Filter */}
-        <div className="border-top border-info pt-3 mb-4">
-          <h6 className="fw-semibold">Availability</h6>
-          <Form.Check
-            type="checkbox"
-            label="In Stock"
-            checked={filters.inStock}
-            onChange={(e) => handleFilterChange('inStock', e.target.checked)}
-            className="text-light"
-          />
+        <div className={styles.filterGroup}>
+          <label className={styles.filterLabel}>Availability</label>
+          <div className={styles.checkboxWrapper}>
+            <label className={styles.checkboxLabel}>
+              <input
+                type="checkbox"
+                checked={filters.inStock}
+                onChange={(e) => handleFilterChange('inStock', e.target.checked)}
+                className={styles.checkboxInput}
+              />
+              <span className={styles.checkboxMark}></span>
+              <span className={styles.checkboxText}>In Stock Only</span>
+            </label>
+          </div>
         </div>
 
         {/* Features Filter */}
-        <div className="border-top border-info pt-3 mb-4">
-          <h6 className="fw-semibold">Features</h6>
-          {features.map((feature, i) => (
-            <Form.Check
-              key={i}
-              type="checkbox"
-              label={feature}
-              className="text-light"
-              checked={filters.features.includes(feature)}
-              onChange={() => handleFeatureToggle(feature)}
-            />
-          ))}
+        <div className={styles.filterGroup}>
+          <label className={styles.filterLabel}>Features</label>
+          <div className={styles.featuresList}>
+            {features.map((feature, i) => (
+              <label key={i} className={styles.checkboxLabel}>
+                <input
+                  type="checkbox"
+                  checked={filters.features.includes(feature)}
+                  onChange={() => handleFeatureToggle(feature)}
+                  className={styles.checkboxInput}
+                />
+                <span className={styles.checkboxMark}></span>
+                <span className={styles.checkboxText}>{feature}</span>
+              </label>
+            ))}
+          </div>
         </div>
 
-        <Button variant="info" className="w-100 fw-bold">
+        {/* Apply Button */}
+        <button className={styles.applyButton}>
+          <FaFilter className={styles.applyIcon} />
           Apply Filters
-        </Button>
-      </Card.Body>
-    </Card>
+        </button>
+      </div>
+    </div>
   );
 };
 

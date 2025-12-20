@@ -1,5 +1,5 @@
 import { Container, Nav, Navbar, Button } from "react-bootstrap";
-import { MdSchool, MdMenu } from "react-icons/md";
+import { MdSchool, MdMenu, MdShoppingCart, MdPerson, MdNotifications, MdChat } from "react-icons/md";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../../../hooks/useAuth";
 import styles from "./Header.module.css";
@@ -12,60 +12,86 @@ export default function Header({ links }) {
         { label: "Home", path: "/" },
         { label: "Marketplace", path: "/marketplace" },
         { label: "About Us", path: "/aboutus" },
-
     ];
 
     return (
-        <Navbar expand="lg" variant="dark" fixed="top" className={`py-3 shadow-sm ${styles.mainColor}`}>
-            <Container fluid>
-                <Navbar.Brand as={Link} to="/" className="d-flex align-items-center fw-bold text-info">
-                    <MdSchool size={28} className="me-2 text-info" />
-                    Eagrely
+        <Navbar expand="lg" className={`${styles.navbar} ${styles.glassEffect}`}>
+            <Container fluid className={styles.container}>
+                <Navbar.Brand as={Link} to="/" className={styles.brand}>
+                    <div className={styles.logoWrapper}>
+                        <MdSchool size={32} className={styles.logoIcon} />
+                        <span className={styles.brandText}>Eagrely</span>
+                    </div>
                 </Navbar.Brand>
 
-                <Navbar.Toggle aria-controls="main-navbar">
-                    <MdMenu className="text-light" />
+                <Navbar.Toggle aria-controls="main-navbar" className={styles.navbarToggler}>
+                    <MdMenu className={styles.menuIcon} />
                 </Navbar.Toggle>
 
-                <Navbar.Collapse id="main-navbar">
-                    <Nav className="mx-auto">
+                <Navbar.Collapse id="main-navbar" className={styles.navbarCollapse}>
+                    <Nav className={styles.navCenter}>
                         {navLinks.map(link => (
                             <Nav.Link
                                 as={Link}
                                 to={link.path}
                                 key={link.path}
-                                className="text-light mx-2"
+                                className={styles.navLink}
                             >
                                 {link.label}
                             </Nav.Link>
                         ))}
                     </Nav>
 
-
-                    <div className="d-flex align-items-center">
+                    <div className={styles.navActions}>
                         {token ? (
-                            <>
-                                <Nav.Link as={Link} to="/dashboard">
-                                    <Button variant="outline-info" className={`me-2 text-light border-info ${styles.btnOutlineInfo}`}>
-                                        Dashboard
-                                    </Button>
+                            <div className={styles.authenticatedActions}>
+                                <Nav.Link as={Link} to="/dashboard" className={styles.iconLink}>
+                                    <MdShoppingCart size={20} />
+                                    <span>My Ads</span>
                                 </Nav.Link>
-                                <span className="text-light me-3">Hello, {FirstName}</span>
-                                <Button variant="outline-info" onClick={logoutUser}>Logout</Button>
-                            </>
+
+                                {/* Notifications */}
+                                <button className={styles.iconButton} title="Notifications">
+                                    <MdNotifications size={20} />
+                                    <span className={styles.notificationBadge}>3</span>
+                                </button>
+
+                                {/* Chat */}
+                                <button className={styles.iconButton} title="Messages">
+                                    <MdChat size={20} />
+                                    <span className={styles.notificationBadge}>5</span>
+                                </button>
+
+                                <div className={styles.userMenu}>
+                                    <div className={styles.userInfo}>
+                                        <MdPerson size={20} className={styles.userIcon} />
+                                        <span className={styles.userName}>{FirstName}</span>
+                                    </div>
+                                    <div className={styles.userDropdown}>
+                                        <Link to="/dashboard/profile" className={styles.dropdownItem}>
+                                            Profile
+                                        </Link>
+                                        <Link to="/dashboard" className={styles.dropdownItem}>
+                                            Dashboard
+                                        </Link>
+                                        <button
+                                            className={styles.dropdownItem}
+                                            onClick={logoutUser}
+                                        >
+                                            Logout
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
                         ) : (
-                            <>
-                                <Nav.Link as={Link} to="/login">
-                                    <Button variant="outline-info" className={`me-2 text-light border-info ${styles.btnOutlineInfo}`}>
-                                        Log in
-                                    </Button>
+                            <div className={styles.guestActions}>
+                                <Nav.Link as={Link} to="/login" className={styles.navLink}>
+                                    Log in
                                 </Nav.Link>
-                                <Nav.Link as={Link} to="/register">
-                                    <Button variant="outline-info" className={`me-2 text-light border-info ${styles.btnOutlineInfo}`}>
-                                        Register
-                                    </Button>
-                                </Nav.Link>
-                            </>
+                                <Button as={Link} to="/register" className={styles.ctaButton}>
+                                    Get Started
+                                </Button>
+                            </div>
                         )}
                     </div>
                 </Navbar.Collapse>
