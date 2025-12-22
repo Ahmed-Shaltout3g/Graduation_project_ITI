@@ -4,6 +4,9 @@ import { productService } from "../../services/productService";
 import { Container, Row, Col, Button, ProgressBar, Badge } from "react-bootstrap";
 import { BsStarFill, BsStarHalf, BsArrowLeft, BsArrowRight } from "react-icons/bs";
 import { FaShoppingCart, FaUser, FaMapMarkerAlt, FaCalendarAlt, FaPhone, FaEnvelope, FaTag, FaBuilding, FaGraduationCap, FaHeart, FaShare } from "react-icons/fa";
+import { Container, Row, Col, Button, ProgressBar, Badge } from "react-bootstrap";
+import { BsStarFill, BsStarHalf, BsArrowLeft, BsArrowRight } from "react-icons/bs";
+import { FaShoppingCart, FaUser, FaMapMarkerAlt, FaCalendarAlt, FaPhone, FaEnvelope, FaTag, FaBuilding, FaGraduationCap, FaHeart, FaShare } from "react-icons/fa";
 import styles from "./ProductDetails.module.css";
 import ButtonPrimary from "@components/common/ButtonPrimary/ButtonPrimary";
 
@@ -247,7 +250,67 @@ export default function ProductDetails() {
                                 </div>
                             </div>
                         </div>
+                        <div className={styles.sellerInfo}>
+                            <div className={styles.sellerDetails}>
+                                <div className={styles.sellerItem}>
+                                    <FaUser className={styles.detailIcon} />
+                                    <span>{product.seller?.first_name || 'Seller Name'}</span>
+                                </div>
+
+                                <div className={styles.sellerItem}>
+                                    <FaPhone className={styles.detailIcon} />
+                                    <span>{product.seller?.phone || 'Contact for details'}</span>
+                                </div>
+
+                                <div className={styles.sellerItem}>
+                                    <FaEnvelope className={styles.detailIcon} />
+                                    <span>{product.seller?.email || 'Contact for details'}</span>
+                                </div>
+
+                                <div className={styles.sellerItem}>
+                                    <FaMapMarkerAlt className={styles.detailIcon} />
+                                    <span>{product.university || 'Location not specified'}</span>
+                                </div>
+                            </div>
+
+                            <div className={styles.sellerStats}>
+                                <div className={styles.stat}>
+                                    <span className={styles.statNumber}>4.8</span>
+                                    <span className={styles.statLabel}>Seller Rating</span>
+                                </div>
+                                <div className={styles.stat}>
+                                    <span className={styles.statNumber}>24</span>
+                                    <span className={styles.statLabel}>Items Sold</span>
+                                </div>
+                                <div className={styles.stat}>
+                                    <span className={styles.statNumber}>98%</span>
+                                    <span className={styles.statLabel}>Response Rate</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
+                </Container>
+            </section>
+
+            {/* Reviews Section */}
+            <section className={styles.reviewsSection}>
+                <Container>
+                    <div className={styles.reviewsCard}>
+                        <div className={styles.reviewsHeader}>
+                            <h3>Customer Reviews & Ratings</h3>
+                            <div className={styles.overallRating}>
+                                <div className={styles.ratingScore}>
+                                    <span className={styles.scoreNumber}>{product.rating || 4.5}</span>
+                                    <div className={styles.scoreStars}>
+                                        {ratingStars}
+                                    </div>
+                                </div>
+                                <div className={styles.ratingSummary}>
+                                    <span className={styles.reviewCount}>
+                                        Based on {product.reviewsCount || 128} reviews
+                                    </span>
+                                </div>
+                            </div>
                 </Container>
             </section>
 
@@ -273,7 +336,18 @@ export default function ProductDetails() {
                         </div>
 
                         <div className={styles.ratingBreakdown}>
+                        <div className={styles.ratingBreakdown}>
                             {reviewBars.map((bar) => (
+                                <div className={styles.ratingBar} key={bar.rate}>
+                                    <div className={styles.barLabel}>
+                                        <span>{bar.rate} stars</span>
+                                    </div>
+                                    <div className={styles.barContainer}>
+                                        <ProgressBar now={bar.percent} className={styles.progressBar} />
+                                    </div>
+                                    <div className={styles.barPercent}>
+                                        <span>{bar.percent}%</span>
+                                    </div>
                                 <div className={styles.ratingBar} key={bar.rate}>
                                     <div className={styles.barLabel}>
                                         <span>{bar.rate} stars</span>
@@ -288,6 +362,9 @@ export default function ProductDetails() {
                             ))}
                         </div>
                     </div>
+                </Container>
+            </section>
+        </div>
                 </Container>
             </section>
         </div>

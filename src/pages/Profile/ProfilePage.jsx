@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { Form, Button, Spinner, Alert } from "react-bootstrap";
+import { Form, Button, Spinner, Alert } from "react-bootstrap";
 import { toast } from "react-toastify";
 import { getUserById, partialUpdateUser } from "../../services/userService";
 import { getUserIdFromToken } from "../../utils/auth";
+import { FaUser, FaGraduationCap, FaPhone, FaMapMarkerAlt, FaCalendarAlt, FaEdit, FaSave, FaTimes, FaUserCircle, FaUniversity, FaBuilding, FaEnvelope, FaIdCard } from "react-icons/fa";
+import styles from "./ProfilePage.module.css";
 import { FaUser, FaGraduationCap, FaPhone, FaMapMarkerAlt, FaCalendarAlt, FaEdit, FaSave, FaTimes, FaUserCircle, FaUniversity, FaBuilding, FaEnvelope, FaIdCard } from "react-icons/fa";
 import styles from "./ProfilePage.module.css";
 
@@ -13,9 +16,12 @@ export default function UserProfile() {
     const [saving, setSaving] = useState(false);
     const [editing, setEditing] = useState(false);
     const [originalUser, setOriginalUser] = useState(null);
+    const [editing, setEditing] = useState(false);
+    const [originalUser, setOriginalUser] = useState(null);
 
     useEffect(() => {
         if (!userId) {
+            setLoading(false);
             setLoading(false);
             return;
         }
@@ -24,6 +30,9 @@ export default function UserProfile() {
             try {
                 const data = await getUserById(userId);
                 setUser(data);
+                setOriginalUser(data);
+            } catch (error) {
+                console.error("ProfilePage: Error fetching user:", error);
                 setOriginalUser(data);
             } catch (error) {
                 console.error("ProfilePage: Error fetching user:", error);
@@ -37,6 +46,16 @@ export default function UserProfile() {
 
     const handleChange = (e) => {
         setUser({ ...user, [e.target.name]: e.target.value });
+    };
+
+    const handleEdit = () => {
+        setEditing(true);
+        setOriginalUser({ ...user });
+    };
+
+    const handleCancel = () => {
+        setUser({ ...originalUser });
+        setEditing(false);
     };
 
     const handleEdit = () => {
@@ -63,12 +82,46 @@ export default function UserProfile() {
             setEditing(false);
             setOriginalUser({ ...user });
         } catch {
+            setEditing(false);
+            setOriginalUser({ ...user });
+        } catch {
             toast.error("Failed to update profile");
         } finally {
             setSaving(false);
         }
     };
 
+    if (loading) {
+        return (
+            <div className={styles.loadingContainer}>
+                <div className={styles.loadingSpinner}></div>
+                <p>Loading your profile...</p>
+            </div>
+        );
+    }
+
+    if (!userId) {
+        return (
+            <div className={styles.errorContainer}>
+                <div className={styles.errorAlert}>
+                    <h4>Access Denied</h4>
+                    <p>You must be logged in to view your profile. Please sign in to continue.</p>
+                    <a href="/login" className={styles.loginLink}>Go to Login</a>
+                </div>
+            </div>
+        );
+    }
+
+    if (!user) {
+        return (
+            <div className={styles.errorContainer}>
+                <div className={styles.errorAlert}>
+                    <h4>No user data found</h4>
+                    <p>Please try logging in again.</p>
+                </div>
+            </div>
+        );
+    }
     if (loading) {
         return (
             <div className={styles.loadingContainer}>

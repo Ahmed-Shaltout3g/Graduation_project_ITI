@@ -1,8 +1,12 @@
 // components/ecommerce/FeaturedProducts/FeaturedProducts.jsx
 import React from "react";
 import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import ProductCard from "../ProductCard/ProductCard";
 import styles from "./FeaturedProducts.module.css";
+
+export default function FeaturedProducts({ title = "Featured Products", products = [] }) {
+    const navigate = useNavigate();
 
 export default function FeaturedProducts({ title = "Featured Products", products = [] }) {
     const navigate = useNavigate();
@@ -10,14 +14,21 @@ export default function FeaturedProducts({ title = "Featured Products", products
     // Transform API products to match ProductCard expected format
     const transformedProducts = products.map(product => ({
         title: product.title || product.name,
+        title: product.title || product.name,
         desc: product.description ? `${product.description.substring(0, 100)}...` : 'No description available',
         image: product.image,
         buttonText: "View Details",
         // Ensure seller property exists for navigation (ProductCard checks if product.seller exists)
         seller: product.seller || product.seller_id || true, // Add seller property for navigation
+        // Ensure seller property exists for navigation (ProductCard checks if product.seller exists)
+        seller: product.seller || product.seller_id || true, // Add seller property for navigation
         // Add any other fields your ProductCard expects
         ...product
     }));
+
+    const handleViewAllProducts = () => {
+        navigate('/marketplace');
+    };
 
     const handleViewAllProducts = () => {
         navigate('/marketplace');
@@ -31,7 +42,28 @@ export default function FeaturedProducts({ title = "Featured Products", products
                 <div className={styles.bgGlow3}></div>
             </div>
 
+        <section className={styles.featuredSection}>
+            <div className={styles.sectionBackground}>
+                <div className={styles.bgGlow1}></div>
+                <div className={styles.bgGlow2}></div>
+                <div className={styles.bgGlow3}></div>
+            </div>
+
             <div className="container">
+                <div className={styles.sectionHeader}>
+                    <div className={styles.headerBadge}>
+                        <span className={styles.badgeIcon}>⭐</span>
+                        <span>Featured Collection</span>
+                    </div>
+                    <h2 className={styles.sectionTitle}>
+                        {title}
+                    </h2>
+                    <p className={styles.sectionSubtitle}>
+                        Discover our handpicked selection of premium products
+                    </p>
+                </div>
+
+                <div className={styles.productsGrid}>
                 <div className={styles.sectionHeader}>
                     <div className={styles.headerBadge}>
                         <span className={styles.badgeIcon}>⭐</span>
@@ -113,7 +145,19 @@ export default function FeaturedProducts({ title = "Featured Products", products
                         </button>
                     </div>
                 </div>
+
+                <div className={styles.sectionFooter}>
+                    <div className={styles.viewAllContainer}>
+                        <button className={styles.viewAllBtn} onClick={handleViewAllProducts}>
+                            <span>View All Products</span>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                                <path d="M7 17L17 7M17 7H7M17 7V17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
             </div>
         </section>
     );
 }
+

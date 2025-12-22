@@ -95,5 +95,24 @@ export const sendMessageToBot = async (message, initial = false) => {
       error: "An error occurred while contacting the chatbot.",
       authenticated: false
     };
+
+    if (err.response?.status === 401) {
+      return {
+        error: "Please log in to use the chatbot",
+        authenticated: false
+      };
+    }
+
+    if (err.message === "User not authenticated") {
+      return {
+        error: "Please log in to use the chatbot",
+        authenticated: false
+      };
+    }
+
+    return {
+      error: "An error occurred while contacting the chatbot.",
+      authenticated: false
+    };
   }
 };

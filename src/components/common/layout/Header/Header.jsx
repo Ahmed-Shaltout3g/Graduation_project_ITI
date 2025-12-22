@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Container, Nav, Navbar, Button } from "react-bootstrap";
 import { MdSchool, MdMenu, MdShoppingCart, MdPerson, MdNotifications, MdChat } from "react-icons/md";
+import { MdSchool, MdMenu, MdShoppingCart, MdPerson, MdNotifications, MdChat } from "react-icons/md";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { useAuth } from "../../../../hooks/useAuth";
@@ -55,12 +56,23 @@ export default function Header({ links }) {
                         <MdSchool size={32} className={styles.logoIcon} />
                         <span className={styles.brandText}>Eagrely</span>
                     </div>
+        <Navbar expand="lg" className={`${styles.navbar} ${styles.glassEffect}`}>
+            <Container fluid className={styles.container}>
+                <Navbar.Brand as={Link} to="/" className={styles.brand}>
+                    <div className={styles.logoWrapper}>
+                        <MdSchool size={32} className={styles.logoIcon} />
+                        <span className={styles.brandText}>Eagrely</span>
+                    </div>
                 </Navbar.Brand>
 
                 <Navbar.Toggle aria-controls="main-navbar" className={styles.navbarToggler}>
                     <MdMenu className={styles.menuIcon} />
+                <Navbar.Toggle aria-controls="main-navbar" className={styles.navbarToggler}>
+                    <MdMenu className={styles.menuIcon} />
                 </Navbar.Toggle>
 
+                <Navbar.Collapse id="main-navbar" className={styles.navbarCollapse}>
+                    <Nav className={styles.navCenter}>
                 <Navbar.Collapse id="main-navbar" className={styles.navbarCollapse}>
                     <Nav className={styles.navCenter}>
                         {navLinks.map(link => (
@@ -69,6 +81,7 @@ export default function Header({ links }) {
                                 to={link.path}
                                 key={link.path}
                                 className={styles.navLink}
+                                className={styles.navLink}
                             >
                                 {link.label}
                             </Nav.Link>
@@ -76,7 +89,12 @@ export default function Header({ links }) {
                     </Nav>
 
                     <div className={styles.navActions}>
+                    <div className={styles.navActions}>
                         {token ? (
+                            <div className={styles.authenticatedActions}>
+                                <Nav.Link as={Link} to="/dashboard" className={styles.iconLink}>
+                                    <MdShoppingCart size={20} />
+                                    <span>My Ads</span>
                             <div className={styles.authenticatedActions}>
                                 <Nav.Link as={Link} to="/dashboard" className={styles.iconLink}>
                                     <MdShoppingCart size={20} />
@@ -151,6 +169,10 @@ export default function Header({ links }) {
                                 <Nav.Link as={Link} to="/login" className={styles.navLink}>
                                     Log in
                                 </Nav.Link>
+                                <Button as={Link} to="/register" className={styles.ctaButton}>
+                                    Get Started
+                                </Button>
+                            </div>
                                 <Button as={Link} to="/register" className={styles.ctaButton}>
                                     Get Started
                                 </Button>
