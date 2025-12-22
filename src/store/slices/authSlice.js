@@ -2,7 +2,6 @@ import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 
 // API endpoints
-// const API_URL = "https://ecommerce.routemisr.com/api/v1/auth";
 const API_URL = import.meta.env.VITE_API_URL;
 
 // Register thunk
@@ -10,18 +9,10 @@ export const registerUser = createAsyncThunk(
     "auth/register",
     async (userData, { rejectWithValue }) => {
         try {
-            console.log("shaltout");
-            
             const response = await axios.post(`${API_URL}/users/`, userData);
-            console.log(response);
-            localStorage.setItem("FirstName", response.data.first_name);
             return response.data;
-            
         } catch (error) {
-            console.log("error");
-            console.log(error);
             return rejectWithValue(error);
-
         }
     }
 );
@@ -32,13 +23,9 @@ export const loginUser = createAsyncThunk(
     async (userData, { rejectWithValue }) => {
         try {
             const response = await axios.post(`${API_URL}/token/`, userData);
-            console.log(response);
             return response.data;
         } catch (error) {
-            console.log(error);
-
             return rejectWithValue(error);
-
         }
     }
 );
@@ -46,7 +33,7 @@ export const loginUser = createAsyncThunk(
 const authSlice = createSlice({
     name: "auth",
     initialState: {
-        user: localStorage.getItem("FirstName") || null,
+        user: JSON.parse(localStorage.getItem("user")) || null,
         token: localStorage.getItem("token") || null,
         loading: false,
         error: null,
@@ -55,6 +42,8 @@ const authSlice = createSlice({
         logout: (state) => {
             state.user = null;
             state.token = null;
+            localStorage.removeItem("token");
+            localStorage.removeItem("user");
         },
     },
     extraReducers: (builder) => {
@@ -65,8 +54,6 @@ const authSlice = createSlice({
             })
             .addCase(registerUser.fulfilled, (state, action) => {
                 state.loading = false;
-                state.user = action.payload.first_name;
-                state.token = action.payload.access;
             })
             .addCase(registerUser.rejected, (state, action) => {
                 state.loading = false;
@@ -78,8 +65,10 @@ const authSlice = createSlice({
             })
             .addCase(loginUser.fulfilled, (state, action) => {
                 state.loading = false;
-                state.user = action.payload.first_name;
+                state.user = action.payload.user;
                 state.token = action.payload.access;
+                localStorage.setItem("token", action.payload.access);
+                localStorage.setItem("user", JSON.stringify(action.payload.user));
             })
             .addCase(loginUser.rejected, (state, action) => {
                 state.loading = false;

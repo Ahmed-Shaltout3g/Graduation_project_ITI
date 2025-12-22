@@ -22,69 +22,105 @@ const Login = () => {
         });
     };
 
+    // Social login buttons configuration
+    const socialButtons = [
+        {
+            icon: FaGoogle,
+            text: "Continue with Google",
+            onClick: loginWithGoogle
+        },
+        {
+            icon: FaFacebookF,
+            text: "Continue with Facebook",
+            onClick: loginWithFacebook
+        }
+    ];
+
+    // Format error messages
+    const formatErrors = () => {
+        if (!error) return null;
+
+        if (typeof error === "object" && !Array.isArray(error)) {
+            return Object.entries(error).map(([field, messages]) => (
+                <div key={field} className="errorMessage">
+                    <strong>{field}:</strong> {Array.isArray(messages) ? messages.join(", ") : messages}
+                </div>
+            ));
+        }
+
+        if (Array.isArray(error)) {
+            return error.map((errMsg, index) => (
+                <div key={index} className="errorMessage">{errMsg}</div>
+            ));
+        }
+
+        if (typeof error === "string") {
+            return <div className="errorMessage">{error}</div>;
+        }
+
+        return null;
+    };
+
     return (
-        <FormWrapper title="Log In" onSubmit={handleSubmit(onSubmit)} buttonText="Login">
-            {error && typeof error === "object" && !Array.isArray(error)
-                ? Object.entries(error).map(([field, messages]) => (
-                    <p key={field} className="text-danger">
-                        {field}: {Array.isArray(messages) ? messages.join(", ") : messages}
-                    </p>
-                ))
-                : Array.isArray(error)
-                    ? error.map((errMsg, index) => (
-                        <p key={index} className="text-danger">{errMsg}</p>
-                    ))
-                    : typeof error === "string"
-                        ? <p className="text-danger">{error}</p>
-                        : null}
+        <FormWrapper
+            title="Welcome Back"
+            subtitle="Sign in to your account"
+            onSubmit={handleSubmit(onSubmit)}
+            socialButtons={socialButtons}
+            footerText="Don't have an account? "
+            footerLinkText="Create Account"
+            footerLinkTo="/register"
+        >
+            {/* Error Messages */}
+            <div className="errorContainer">
+                {formatErrors()}
+            </div>
 
-            <FormInput
-                label="username"
-                type="text"
-                placeholder="Enter your username"
-                {...register("username", { required: "Username is required" })}
-                error={errors.username}
-            />
+            {/* Login Form */}
+            <div style={{ marginBottom: '2rem' }}>
+                <FormInput
+                    label="Username"
+                    type="text"
+                    placeholder="Enter your username"
+                    {...register("username", { required: "Username is required" })}
+                    error={errors.username}
+                />
 
-            <FormInput
-                label="Password"
-                type="password"
-                placeholder="Enter your password"
-                {...register("password", { required: "Password is required" })}
-                error={errors.password}
-            />
+                <FormInput
+                    label="Password"
+                    type="password"
+                    placeholder="Enter your password"
+                    {...register("password", { required: "Password is required" })}
+                    error={errors.password}
+                />
 
-            <div className="d-flex justify-content-end my-2">
-                <a href="#" className="text-white small">Forgot Password?</a>
+                <div style={{
+                    display: 'flex',
+                    justifyContent: 'flex-end',
+                    marginTop: '1rem',
+                    marginBottom: '0.5rem'
+                }}>
+                    <a
+                        href="#"
+                        style={{
+                            color: '#64ffda',
+                            textDecoration: 'none',
+                            fontSize: '0.9rem',
+                            fontWeight: '500',
+                            transition: 'color 0.3s ease'
+                        }}
+                        onMouseEnter={(e) => e.target.style.color = '#00c2ff'}
+                        onMouseLeave={(e) => e.target.style.color = '#64ffda'}
+                    >
+                        Forgot Password?
+                    </a>
+                </div>
             </div>
 
             <ButtonPrimary
-                text={loading ? "Logging in..." : "Login"}
+                text={loading ? "Signing In..." : "Sign In"}
                 type="submit"
                 variant="filled"
-            />
-
-            <div className="d-flex align-items-center gap-2 my-3">
-                <hr className="flex-grow-1 bg-secondary" />
-                <span className="text-white small">or continue with</span>
-                <hr className="flex-grow-1 bg-secondary" />
-            </div>
-
-            {/* Google OAuth */}
-            <ButtonPrimary
-                text="Continue with Google"
-                icon={FaGoogle}
-                variant="outline"
-                onClick={loginWithGoogle}
-                className="mb-2"
-            />
-
-            {/* Facebook OAuth */}
-            <ButtonPrimary
-                text="Continue with Facebook"
-                icon={FaFacebookF}
-                variant="outline"
-                onClick={loginWithFacebook}
             />
         </FormWrapper>
     );

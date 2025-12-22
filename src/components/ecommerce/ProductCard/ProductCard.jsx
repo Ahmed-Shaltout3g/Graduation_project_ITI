@@ -8,7 +8,12 @@ export default function ProductCard({ product }) {
     const navigate = useNavigate();
 
     const handleClick = () => {
-        navigate(`/product/${id}`); // navigate to product details page
+        // If product has seller, it's a product; else it's a category
+        if (product.seller) {
+            navigate(`/product/${id || product._id}`); // navigate to product details page
+        } else {
+            navigate(`/categories/${id || product._id}/products`); // navigate to category products page
+        }
     };
 
     return (

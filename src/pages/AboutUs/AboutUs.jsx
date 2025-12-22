@@ -15,15 +15,15 @@ import {
     FaUserShield,
     FaHandshake,
     FaHeadset,
-    FaUser,
-    FaShoppingCart,
-    FaBars,
+    FaStar,
+    FaQuoteLeft,
+    FaArrowRight,
 } from "react-icons/fa";
 import styles from "./AboutUs.module.css";
 
 const AboutUs = () => {
     return (
-        <div className={styles.page}>
+        <div className={styles.aboutPage}>
 
 
             {/* Hero Section */}

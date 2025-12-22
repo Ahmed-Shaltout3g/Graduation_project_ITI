@@ -1,7 +1,11 @@
 import React from "react";
 import { Row, Col, Card, Button, Alert } from "react-bootstrap";
+import { useNavigate } from "react-router-dom";
+import styles from "./ProductsGrid.module.css";
+import featuredStyles from "../FeaturedProducts/FeaturedProducts.module.css";
 
-const ProductsGrid = ({ products, allProductsCount, filters, onFilterChange }) => {
+const ProductsGrid = ({ products, allProductsCount, filters = {}, onFilterChange, categoryName }) => {
+  const navigate = useNavigate();
 
   const handleRemoveFilter = (filterType) => {
     onFilterChange(prev => ({
@@ -12,108 +16,163 @@ const ProductsGrid = ({ products, allProductsCount, filters, onFilterChange }) =
     }));
   };
 
-  return (
-    <>
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <h5 className="text-light">
-          Showing {products.length} of {allProductsCount} products
-        </h5>
+  const handleViewDetails = (product) => {
+    const productId = product.id || product._id;
+    navigate(`/product/${productId}`);
+  };
 
-        <div className="d-flex flex-wrap gap-2">
+  return (
+    <div className={styles.productsGrid}>
+      {/* Active Filters */}
+      <div className={styles.filtersSummary}>
+        <div className={styles.resultsInfo}>
+          <span className={styles.resultsCount}>
+            {products.length} of {allProductsCount} products
+          </span>
           {filters.category && (
-            <span className="badge bg-info">
-              Category: {filters.category}
-              <Button
-                variant="link"
-                className="text-light p-0 ms-1"
-                style={{ fontSize: '0.7rem' }}
-                onClick={() => handleRemoveFilter('category')}
-              >×</Button>
+            <span className={styles.activeFilter}>
+              in {categoryName || filters.category}
             </span>
+          )}
+        </div>
+
+        <div className={styles.activeFilters}>
+          {filters.category && (
+            <div className={styles.filterTag}>
+              <span>Category: {categoryName || filters.category}</span>
+              <button
+                className={styles.removeFilter}
+                onClick={() => handleRemoveFilter('category')}
+                aria-label="Remove category filter"
+              >
+                ×
+              </button>
+            </div>
           )}
           {filters.university && (
-            <span className="badge bg-info">
-              University: {filters.university}
-              <Button
-                variant="link"
-                className="text-light p-0 ms-1"
-                style={{ fontSize: '0.7rem' }}
+            <div className={styles.filterTag}>
+              <span>University: {filters.university}</span>
+              <button
+                className={styles.removeFilter}
                 onClick={() => handleRemoveFilter('university')}
-              >×</Button>
-            </span>
+                aria-label="Remove university filter"
+              >
+                ×
+              </button>
+            </div>
           )}
           {filters.faculty && (
-            <span className="badge bg-info">
-              Faculty: {filters.faculty}
-              <Button
-                variant="link"
-                className="text-light p-0 ms-1"
-                style={{ fontSize: '0.7rem' }}
+            <div className={styles.filterTag}>
+              <span>Faculty: {filters.faculty}</span>
+              <button
+                className={styles.removeFilter}
                 onClick={() => handleRemoveFilter('faculty')}
-              >×</Button>
-            </span>
+                aria-label="Remove faculty filter"
+              >
+                ×
+              </button>
+            </div>
           )}
         </div>
       </div>
 
-      <Row>
+      {/* Products Grid */}
+      <div className={styles.gridContainer}>
         {products.length > 0 ? (
-          products.map((product) => {
+          products.filter(Boolean).map((product, index) => {
             const prodTitle = String(product.title || 'No Title');
             const prodDesc = String(product.description || 'No description available');
             const prodPrice = product.price || 'N/A';
-            const prodStatus = String(product.status || 'unknown');
 
             return (
-              <Col key={product.id || product._id} md={6} lg={4} className="mb-4">
-                <Card className="bg-dark text-light border-info h-100">
-                  {product.image && (
-                    <Card.Img
-                      variant="top"
-                      src={product.image}
-                      alt={prodTitle}
-                      style={{ height: '200px', objectFit: 'cover' }}
-                      onError={(e) => e.target.style.display = 'none'}
-                    />
-                  )}
-                  <Card.Body className="d-flex flex-column">
-                    <Card.Title className="fw-bold">{prodTitle}</Card.Title>
-                    <Card.Text className="flex-grow-1 small">
-                      {prodDesc.substring(0, 100)}...
-                    </Card.Text>
+              <div key={product.id || product._id} className={featuredStyles.productCard}>
+                <div className={featuredStyles.cardBadge}>
+                  <span className={featuredStyles.badgeNumber}>#{index + 1}</span>
+                </div>
 
-                    <div className="mt-auto">
-                      <div className="d-flex justify-content-between align-items-center mb-2">
-                        <span className="h5 text-info mb-0">${prodPrice}</span>
-                        <span className={`badge ${prodStatus.toLowerCase() === 'available' ? 'bg-success' : 'bg-warning'}`}>
-                          {prodStatus}
-                        </span>
-                      </div>
-
-                      <div className="small text-muted mb-2">
-                        {product.university && <div>University: {product.university}</div>}
-                        {product.faculty && <div>Faculty: {product.faculty}</div>}
-                      </div>
-
-                      <Button variant="info" className="w-100 mt-2">View Details</Button>
+                <div className={featuredStyles.cardImageContainer}>
+                  <img
+                    src={product.image || '/placeholder-product.jpg'}
+                    alt={prodTitle}
+                    className={featuredStyles.cardImage}
+                    onError={(e) => {
+                      e.target.src = '/placeholder-product.jpg';
+                    }}
+                  />
+                  <div className={featuredStyles.imageOverlay}>
+                    <div className={featuredStyles.overlayContent}>
+                      <button className={featuredStyles.quickViewBtn} onClick={() => handleViewDetails(product)}>
+                        Quick View
+                      </button>
                     </div>
-                  </Card.Body>
-                </Card>
-              </Col>
+                  </div>
+                </div>
+
+                <div className={featuredStyles.cardContent}>
+                  <div className={featuredStyles.productMeta}>
+                    <span className={featuredStyles.productCategory}>
+                      {product.category_name || product.category || 'Product'}
+                    </span>
+                    <span className={featuredStyles.productPrice}>
+                      ${prodPrice}
+                    </span>
+                  </div>
+
+                  <h3 className={featuredStyles.productTitle}>
+                    {prodTitle}
+                  </h3>
+
+                  <p className={featuredStyles.productDescription}>
+                    {prodDesc.substring(0, 100)}...
+                  </p>
+
+                  <div className={featuredStyles.cardActions}>
+                    <button
+                      className={featuredStyles.viewDetailsBtn}
+                      onClick={() => handleViewDetails(product)}
+                    >
+                      View Details
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                        <path d="M7 17L17 7M17 7H7M17 7V17" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div className={featuredStyles.cardGlow}></div>
+              </div>
             )
           })
         ) : (
-          <Col>
-            <Alert variant="info" className="text-center">
+          <div className={styles.emptyState}>
+            <div className={styles.emptyIcon}>
+              <span>🔍</span>
+            </div>
+            <h3 className={styles.emptyTitle}>
+              {allProductsCount === 0 ? 'No products available' : 'No products found'}
+            </h3>
+            <p className={styles.emptyDescription}>
               {allProductsCount === 0
-                ? 'No products available.'
-                : 'No products found matching your filters.'
+                ? 'We\'re working on adding amazing products to our marketplace.'
+                : 'Try adjusting your filters to discover more products.'
               }
-            </Alert>
-          </Col>
+            </p>
+            {allProductsCount > 0 && (
+              <button className={styles.clearFiltersBtn} onClick={() => onFilterChange({
+                category: "",
+                university: "",
+                faculty: "",
+                priceRange: [0, 5000],
+                inStock: false,
+                features: []
+              })}>
+                Clear All Filters
+              </button>
+            )}
+          </div>
         )}
-      </Row>
-    </>
+      </div>
+    </div>
   );
 };
 

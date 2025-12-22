@@ -1,10 +1,12 @@
 // ChatbotWidget.jsx
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { FaRobot, FaTimes } from "react-icons/fa";
+import { FaRobot, FaTimes, FaPaperPlane, FaUser } from "react-icons/fa";
+import { MdSmartToy } from "react-icons/md";
+// import { productService } from "../../../services/productService";
 import { sendMessageToBot } from "../../../services/chatService";
-import { getUserIdFromToken } from "../../../utils/auth";
-import { getUserById } from "../../../services/userService";
+// import { getUserIdFromToken } from "../../../utils/auth";
+// import { getUserById } from "../../../services/userService";
 import styles from "./ChatbotWidget.module.css";
 
 const ChatbotWidget = () => {
@@ -16,92 +18,89 @@ const ChatbotWidget = () => {
 
   const navigate = useNavigate();
 
-  const toggleChat = () => setOpen(!open);
-
-  // Only fetch recommendations for authenticated users
-  useEffect(() => {
-    if (open && messages.length === 0 && localStorage.getItem("token")) {
-      fetchRecommendations();
+  const toggleChat = () => {
+    if (open) {
+      // Clear conversation when closing chat
+      setMessages([]);
+      localStorage.removeItem('chatbotMessages');
+      localStorage.removeItem('chatbotInitialized');
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+    setOpen(!open);
+  };
 
-  const fetchRecommendations = async () => {
-    setLoading(true);
-    try {
-      const userId = getUserIdFromToken();
-      
-      if (!userId) {
-        setMessages([{
-          role: "bot",
-          content: "Please log in to get personalized recommendations and use the chatbot.",
-          showLoginPrompt: true
-        }]);
-        return;
-      }
-
-      // Fetch user profile to get university and faculty
-      const userData = await getUserById(userId);
-      const { university, faculty } = userData;
-
-      // Create personalized message
-      const message = university && faculty
-        ? `recommend products near ${university} ${faculty}`
-        : "recommend tools";
-
-      const response = await sendMessageToBot(message);
-      
-      // DEBUG: Log the full response structure
-      console.log("=== CHATBOT RESPONSE DEBUG ===");
-      console.log("Full response:", response);
-      console.log("Response type:", typeof response);
-      console.log("Is array?", Array.isArray(response));
-      console.log("Response keys:", response ? Object.keys(response) : 'null');
-      console.log("==============================");
-
-      if (response.authenticated === false) {
-        setMessages([{
-          role: "bot",
-          content: "Please log in to get personalized recommendations and use the chatbot.",
-          showLoginPrompt: true
-        }]);
-      } else {
-        // The response IS the array of products directly
-        const products = Array.isArray(response) ? response : 
-                        (response.recommendations || response.products || response.data || response.results || []);
-        
-        console.log("Extracted products:", products);
-        console.log("Products count:", products.length);
-        
-        const botMsg = {
-          role: "bot",
-          content: university && faculty 
-            ? `Here are recommended products for ${university}, ${faculty}:`
-            : "Here are some recommended tools:",
-          products: products
-        };
-        
-        setMessages([botMsg]);
-        
-        // If no products, show a message
-        if (products.length === 0) {
-          setMessages([{
-            role: "bot",
-            content: "No products found at the moment. Try searching for something specific!"
-          }]);
-        }
-      }
-    } catch (err) {
-      console.error("Chatbot error:", err);
-      
+  // Show welcome message on initial open
+  useEffect(() => {
+    if (open && messages.length === 0) {
       setMessages([{
         role: "bot",
-        content: "An error occurred while fetching recommendations. Please try again or type a message.",
+        content: "Looking for something specific? Can I help you?"
       }]);
-    } finally {
-      setLoading(false);
     }
-  };
+  }, [open]);
+
+
+  // const fetchRecommendations = async () => {
+  //   setLoading(true);
+  //   try {
+  //     const userId = getUserIdFromToken();
+
+  //     if (!userId) {
+  //       setMessages([{
+  //         role: "bot",
+  //         content: "Please log in to get personalized recommendations and use the chatbot.",
+  //         showLoginPrompt: true
+  //       }]);
+  //       return;
+  //     }
+
+  //     // Fetch user profile to get university and faculty for filtering
+  //     const userData = await getUserById(userId);
+  //     const { university, faculty } = userData;
+
+  //     const products = await productService.getAll();
+
+  //     // Filter products by same university and faculty
+  //     let filteredProducts;
+  //     if (university && faculty) {
+  //       filteredProducts = products.filter(product =>
+  //         product.university === university && product.faculty === faculty
+  //       );
+  //     } else if (university) {
+  //       filteredProducts = products.filter(product =>
+  //         product.university === university
+  //       );
+  //     } else {
+  //       filteredProducts = products; // fallback if no user data
+  //     }
+
+  //     if (filteredProducts.length === 0) {
+  //       const botMsg = {
+  //         role: "bot",
+  //         content: "I understand you're looking for products in your area, but we currently don't have tools specifically listed for your university and faculty. However, I'm here to help you! Feel free to ask me about available products from other locations or describe what you're looking for, and I'll assist you with recommendations."
+  //       };
+  //       setMessages([botMsg]);
+  //     } else {
+  //       const recommendations = filteredProducts.slice(0, 6); // Show first 6 relevant products
+
+  //       const botMsg = {
+  //         role: "bot",
+  //         content: "Here are some recommended products near your location:",
+  //         products: recommendations
+  //       };
+
+  //       setMessages([botMsg]);
+  //     }
+  //   } catch (err) {
+  //     console.error("Chatbot error:", err);
+
+  //     setMessages([{
+  //       role: "bot",
+  //       content: "An error occurred while fetching recommendations. Please try again or type a message.",
+  //     }]);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
 
   const sendMessage = async () => {
     if (!input.trim()) return;
@@ -131,7 +130,7 @@ const ChatbotWidget = () => {
         // Handle both array responses and object responses
         const products = Array.isArray(response) ? response :
                         (response.recommendations || response.products || response.data || []);
-        
+
         const botMsg = {
           role: "bot",
           content: response.reply || response.message || "",
@@ -141,9 +140,9 @@ const ChatbotWidget = () => {
       }
     } catch (err) {
       console.error("Chatbot error:", err);
-      setMessages(prev => [...prev, { 
-        role: "bot", 
-        content: "An error occurred while contacting the server." 
+      setMessages(prev => [...prev, {
+        role: "bot",
+        content: "An error occurred while contacting the server."
       }]);
     } finally {
       setLoading(false);
@@ -177,19 +176,28 @@ const ChatbotWidget = () => {
         {hasProducts && (
           <div style={{ marginTop: '10px' }}>
             {displayedProducts.map(product => (
-              <div key={product.id} className={styles.productPreview}>
+              <div
+                key={product.id}
+                className={styles.productPreview}
+                style={{ cursor: 'pointer' }}
+                onClick={() => {
+                  console.log('Product clicked:', product);
+                  console.log('Navigating to:', `/product/${product.id || product._id}`);
+                  navigate(`/product/${product.id || product._id}`);
+                }}
+              >
                 <div
                   className={styles.productTitle}
-                  style={{ cursor: 'pointer', color: '#007bff', textDecoration: 'underline' }}
-                  onClick={() => navigate(`/product/${product.id}`)}
+                  style={{ color: '#007bff', textDecoration: 'underline' }}
                 >
                   {product.title}
                 </div>
                 <div className={styles.productMeta}>
-                  Seller: {product.seller?.first_name || product.seller?.name || 'N/A'} | 
-                  University: {product.university || 'N/A'} | 
-                  Faculty: {product.faculty || 'N/A'} | 
-                  Price: ${product.price || 'N/A'} | 
+                  Seller: {product.seller?.first_name || product.seller?.name || 'N/A'} |
+                  University: {product.university || 'N/A'} |
+                  Faculty: {product.faculty || 'N/A'} |
+                  Category: {product.category_name || product.category || 'N/A'} |
+                  Price: ${product.price || 'N/A'} |
                   Condition: {product.condition || 'N/A'}
                 </div>
               </div>
@@ -224,8 +232,13 @@ const ChatbotWidget = () => {
       {open && (
         <div className={styles.chatBox}>
           <div className={styles.chatHeader}>
-            Chatbot
-            <FaTimes style={{ cursor: "pointer" }} onClick={toggleChat} />
+            <div className={styles.chatHeaderContent}>
+              <MdSmartToy className={styles.headerIcon} />
+              <span>AI Assistant</span>
+            </div>
+            <button className={styles.closeButton} onClick={toggleChat} aria-label="Close chat">
+              <FaTimes />
+            </button>
           </div>
 
           <div className={styles.chatMessages}>

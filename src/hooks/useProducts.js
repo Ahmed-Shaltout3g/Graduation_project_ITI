@@ -10,7 +10,7 @@ import {
 
 export const useProduct = () => {
   const dispatch = useDispatch();
-  const { products, loading, error } = useSelector((state) => state.products);
+  const { products, myProducts, loading, error } = useSelector((state) => state.products);
 
   const refetch = () => dispatch(fetchProducts());
   const refetchMyProducts = () => dispatch(fetchMyProducts());
@@ -21,6 +21,9 @@ export const useProduct = () => {
       refetchMyProducts();
       return result.payload;
     }
+    if (createProduct.rejected.match(result)) {
+      throw result.payload;
+    }
     return null;
   };
 
@@ -29,6 +32,9 @@ export const useProduct = () => {
     if (updateProduct.fulfilled.match(result)) {
       refetchMyProducts();
       return result.payload;
+    }
+    if (updateProduct.rejected.match(result)) {
+      throw result.payload;
     }
     return null;
   };
@@ -39,6 +45,9 @@ export const useProduct = () => {
       refetchMyProducts();
       return true;
     }
+    if (deleteProduct.rejected.match(result)) {
+      throw result.payload;
+    }
     return false;
   };
 
@@ -48,6 +57,7 @@ export const useProduct = () => {
 
   return {
     products,
+    myProducts,
     loading,
     error,
     addProduct,
@@ -55,6 +65,6 @@ export const useProduct = () => {
     removeProduct,
     refetch,
     refetchMyProducts,
-    getMyProducts: refetchMyProducts,
+    getMyProducts: () => dispatch(fetchMyProducts()),
   };
 };

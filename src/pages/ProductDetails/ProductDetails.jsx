@@ -1,20 +1,34 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { productService } from "../../services/productService";
-import { Container, Row, Col, Button, ProgressBar } from "react-bootstrap";
-import { BsStarFill, BsStarHalf, BsArrowLeft } from "react-icons/bs";
-import { FaShoppingCart } from "react-icons/fa";
+import { Container, Row, Col, Button, ProgressBar, Badge } from "react-bootstrap";
+import { BsStarFill, BsStarHalf, BsArrowLeft, BsArrowRight } from "react-icons/bs";
+import { FaShoppingCart, FaUser, FaMapMarkerAlt, FaCalendarAlt, FaPhone, FaEnvelope, FaTag, FaBuilding, FaGraduationCap, FaHeart, FaShare } from "react-icons/fa";
 import styles from "./ProductDetails.module.css";
 import ButtonPrimary from "@components/common/ButtonPrimary/ButtonPrimary";
+
+import { useAuth } from "../../hooks/useAuth";
+import { findOrCreateChat } from "../../services/chatService";
 
 export default function ProductDetails() {
     const { id } = useParams();
     const [product, setProduct] = useState(null);
     const [loading, setLoading] = useState(true);
     const navigate = useNavigate();
+    const { user } = useAuth();
 
-    const handleClick = () => {
-        navigate(`/chat`); // navigate to product details page
+    const handleContactSeller = async () => {
+        if (!user) {
+            navigate("/login");
+            return;
+        }
+
+        try {
+            const chat = await findOrCreateChat(product.id, product.seller.id, user.id);
+            navigate(`/chat/${chat.id}`);
+        } catch (error) {
+            console.error("Error contacting seller:", error);
+        }
     };
     useEffect(() => {
         const fetchProduct = async () => {
@@ -49,89 +63,233 @@ export default function ProductDetails() {
     ];
 
     return (
-        <Container className={styles.page}>
-
-
-            <Row className="gap-5">
-                {/* Left: Images */}
-                <Col lg={4} className="d-flex flex-column gap-3">
-                    <div
-                        className={styles.mainImage}
-                        style={{ backgroundImage: `url(${product.image || product.images?.[0]})` }}
-                    ></div>
-                    {product.images && (
-                        <div className="d-flex gap-2">
-                            {product.images.map((img, i) => (
-                                <div key={i} className={styles.thumbnail} style={{ backgroundImage: `url(${img})` }}></div>
-                            ))}
-                        </div>
-                    )}
-                </Col>
-
-                {/* Right: Details */}
-                <Col lg={6} className="d-flex flex-column ">
-                    <h1 className={styles.title}>{product.title}</h1>
-                    <p className={styles.subtitle}>{product.category_name}</p>
-                    <p className={styles.description}>{product.description}</p>
-                    <hr className={styles.star} />
-                    <p className={styles.description}>condition: {product.condition}</p>
-                    <p className={styles.description}>university: {product.university}</p>
-                    <p className={styles.description}>faculty: {product.faculty}</p>
-
-
-
-
-                    <div className="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mt-3">
-                        <h2 className={styles.price}>${product.price}</h2>
-                        {/* <Button className={styles.cartButton}>
-                            <FaShoppingCart className="me-2" />
-                            Add to Cart
-                        </Button>
-                         */}
-                        <ButtonPrimary text="chat with owner" onClick={handleClick} />
-
+        <div className={styles.productPage}>
+            {/* Breadcrumb Navigation */}
+            <Container className={styles.breadcrumbContainer}>
+                <nav className={styles.breadcrumb}>
+                    <button className={styles.backButton} onClick={() => navigate(-1)}>
+                        <BsArrowLeft />
+                        Back to Marketplace
+                    </button>
+                    <div className={styles.breadcrumbPath}>
+                        <span>Marketplace</span>
+                        <BsArrowRight className={styles.breadcrumbSeparator} />
+                        <span>{product.category_name}</span>
+                        <BsArrowRight className={styles.breadcrumbSeparator} />
+                        <span className={styles.breadcrumbCurrent}>{product.title}</span>
                     </div>
-                </Col>
-            </Row>
+                </nav>
+            </Container>
 
+            {/* Main Product Section */}
+            <section className={styles.productSection}>
+                <Container>
+                    <Row className={styles.productRow}>
+                        {/* Left: Product Images */}
+                        <Col lg={6} md={12} className={`${styles.imageColumn} order-lg-1 order-2`} >
+                            <div className={styles.imageGallery}>
+                                <div
+                                    className={styles.mainProductImage}
+                                    style={{
+                                        backgroundImage: `url(${product.image || product.images?.[0] || '/placeholder-image.jpg'})`
+                                    }}
+                                >
+                                    <div className={styles.imageOverlay}>
+                                        <button className={styles.imageActionBtn}>
+                                            <FaHeart />
+                                        </button>
+                                        <button className={styles.imageActionBtn}>
+                                            <FaShare />
+                                        </button>
+                                    </div>
+                                </div>
 
-            <div className="mt-5" id="reviews">
-                <h3 className="text-white mb-3">OWNER CONTACT </h3>
-                <div className={`${styles.reviewsCard} p-3`}>
-                    <div className="d-flex flex-column flex-md-row align-items-center gap-3">
-                        <div>
-                            <p className="text-white fs-5  ">Name : {product.seller.first_name || "Owner Name"}</p>
-                            <p className="text-white fs-5  ">Phone : {product.seller.phone || "01000000000"}</p>
-                            <p className="text-white fs-5  ">Email : {product.seller.email || "owner@example.com"}</p>
+                                {product.images && product.images.length > 1 && (
+                                    <div className={styles.thumbnailGrid}>
+                                        {product.images.slice(0, 4).map((img, i) => (
+                                            <div
+                                                key={i}
+                                                className={styles.productThumbnail}
+                                                style={{ backgroundImage: `url(${img})` }}
+                                            />
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        </Col>
+
+                        {/* Right: Product Details */}
+                        <Col lg={6} onMouseDown={12} className={`${styles.detailsColumn} order-lg-2 order-1`}>
+                            <div className={styles.productHeader}>
+                                <div className={styles.categoryBadge}>
+                                    <FaTag />
+                                    {product.category_name}
+                                </div>
+                                <h1 className={styles.productTitle}>{product.title}</h1>
+                                <div className={styles.productMeta}>
+                                    <div className={styles.rating}>
+                                        <div className={styles.stars}>
+                                            {ratingStars}
+                                        </div>
+                                        <span className={styles.ratingText}>
+                                            {product.rating || 4.5} ({product.reviewsCount || 128} reviews)
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className={styles.productDescription}>
+                                <h3>Product Description</h3>
+                                <p>{product.description}</p>
+                            </div>
+
+                            <div className={styles.productSpecs}>
+                                <h3>Product Details</h3>
+                                <div className={styles.specsGrid}>
+                                    <div className={styles.specItem}>
+                                        <FaTag className={styles.specIcon} />
+                                        <div>
+                                            <span className={styles.specLabel}>Condition</span>
+                                            <span className={styles.specValue}>{product.condition || 'Used'}</span>
+                                        </div>
+                                    </div>
+
+                                    <div className={styles.specItem}>
+                                        <FaGraduationCap className={styles.specIcon} />
+                                        <div>
+                                            <span className={styles.specLabel}>University</span>
+                                            <span className={styles.specValue}>{product.university || 'Not specified'}</span>
+                                        </div>
+                                    </div>
+
+                                    <div className={styles.specItem}>
+                                        <FaBuilding className={styles.specIcon} />
+                                        <div>
+                                            <span className={styles.specLabel}>Faculty</span>
+                                            <span className={styles.specValue}>{product.faculty || 'Not specified'}</span>
+                                        </div>
+                                    </div>
+
+                                    <div className={styles.specItem}>
+                                        <FaCalendarAlt className={styles.specIcon} />
+                                        <div>
+                                            <span className={styles.specLabel}>Listed</span>
+                                            <span className={styles.specValue}>
+                                                {new Date(product.created_at || Date.now()).toLocaleDateString()}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className={styles.productActions}>
+                                <div className={styles.priceSection}>
+                                    <div className={styles.price}>${product.price}</div>
+                                    <div className={styles.priceSubtext}>Best offer available</div>
+                                </div>
+
+                                <div className={styles.actionButtons}>
+                                    <ButtonPrimary
+                                        text="Contact Seller"
+                                        onClick={handleContactSeller}
+                                    />
+                                </div>
+                            </div>
+                        </Col>
+                    </Row>
+                </Container>
+            </section>
+
+            {/* Seller Information Section */}
+            <section className={styles.sellerSection}>
+                <Container>
+                    <div className={styles.sellerCard}>
+                        <div className={styles.sellerHeader}>
+                            <FaUser className={styles.sellerIcon} />
+                            <h3>Seller Information</h3>
                         </div>
 
+                        <div className={styles.sellerInfo}>
+                            <div className={styles.sellerDetails}>
+                                <div className={styles.sellerItem}>
+                                    <FaUser className={styles.detailIcon} />
+                                    <span>{product.seller?.first_name || 'Seller Name'}</span>
+                                </div>
+
+                                <div className={styles.sellerItem}>
+                                    <FaPhone className={styles.detailIcon} />
+                                    <span>{product.seller?.phone || 'Contact for details'}</span>
+                                </div>
+
+                                <div className={styles.sellerItem}>
+                                    <FaEnvelope className={styles.detailIcon} />
+                                    <span>{product.seller?.email || 'Contact for details'}</span>
+                                </div>
+
+                                <div className={styles.sellerItem}>
+                                    <FaMapMarkerAlt className={styles.detailIcon} />
+                                    <span>{product.university || 'Location not specified'}</span>
+                                </div>
+                            </div>
+
+                            <div className={styles.sellerStats}>
+                                <div className={styles.stat}>
+                                    <span className={styles.statNumber}>4.8</span>
+                                    <span className={styles.statLabel}>Seller Rating</span>
+                                </div>
+                                <div className={styles.stat}>
+                                    <span className={styles.statNumber}>24</span>
+                                    <span className={styles.statLabel}>Items Sold</span>
+                                </div>
+                                <div className={styles.stat}>
+                                    <span className={styles.statNumber}>98%</span>
+                                    <span className={styles.statLabel}>Response Rate</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                </div>
-            </div>
+                </Container>
+            </section>
 
-            {/* Reviews */}
-            <div className="mt-5" id="reviews">
-                <h3 className="text-white mb-3">Customer Reviews</h3>
-                <div className={`${styles.reviewsCard} p-3`}>
-                    <div className="d-flex flex-column flex-md-row align-items-center gap-3">
-                        <div>
-                            <p className={styles.reviewScore}>{product.rating || 4.5}</p>
-                            <div className="d-flex gap-1">{ratingStars}</div>
-                            <p className="text-white">Based on {product.reviewsCount || 128} reviews</p>
+            {/* Reviews Section */}
+            <section className={styles.reviewsSection}>
+                <Container>
+                    <div className={styles.reviewsCard}>
+                        <div className={styles.reviewsHeader}>
+                            <h3>Customer Reviews & Ratings</h3>
+                            <div className={styles.overallRating}>
+                                <div className={styles.ratingScore}>
+                                    <span className={styles.scoreNumber}>{product.rating || 4.5}</span>
+                                    <div className={styles.scoreStars}>
+                                        {ratingStars}
+                                    </div>
+                                </div>
+                                <div className={styles.ratingSummary}>
+                                    <span className={styles.reviewCount}>
+                                        Based on {product.reviewsCount || 128} reviews
+                                    </span>
+                                </div>
+                            </div>
                         </div>
 
-                        <div className="flex-grow-1 d-grid gap-2">
+                        <div className={styles.ratingBreakdown}>
                             {reviewBars.map((bar) => (
-                                <div className="d-flex align-items-center gap-2" key={bar.rate}>
-                                    <span className="text-white">{bar.rate}</span>
-                                    <ProgressBar now={bar.percent} className={styles.progress} />
-                                    <span className="text-secondary">{bar.percent}%</span>
+                                <div className={styles.ratingBar} key={bar.rate}>
+                                    <div className={styles.barLabel}>
+                                        <span>{bar.rate} stars</span>
+                                    </div>
+                                    <div className={styles.barContainer}>
+                                        <ProgressBar now={bar.percent} className={styles.progressBar} />
+                                    </div>
+                                    <div className={styles.barPercent}>
+                                        <span>{bar.percent}%</span>
+                                    </div>
                                 </div>
                             ))}
                         </div>
                     </div>
-                </div>
-            </div>
-        </Container>
+                </Container>
+            </section>
+        </div>
     );
 }
